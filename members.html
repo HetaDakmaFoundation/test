@@ -404,7 +404,7 @@
       '<label class="lbl" for="sayt">කෙටියෙන්</label><input type="text" id="sayt" maxlength="120"><label class="lbl" for="sayd">විස්තර</label><textarea id="sayd" maxlength="1500" rows="5"></textarea>' +
       '<label class="saykind" id="sayhl" hidden><input type="checkbox" id="sayh"><span><b>මගේ නම අනිත් අයට කියන්න එපා</b><small>මේක බලන කෙනාට නම පේනවා, ඒත් එයා වෙන අයට කියන්නේ නැහැ</small></span></label>' +
       '<button class="btn1" type="submit">යවන්න</button><div class="okmsg" id="saym" role="status"></div></form>' +
-      ((DATA.myIdeas || []).length || (DATA.myConcerns || []).length ? '<h3>ඔබ එවපු ඒවා</h3><ul class="ideas-mine">' + (DATA.myConcerns || []).map(function (x) { return li('ගැටලුවක් හෝ පැමිණිල්ලක් · ' + pretty(x.date), CST[x.status] || ''); }).join('') + (DATA.myIdeas || []).map(function (x) { return li(x.title, ISTAT[x.status] || ''); }).join('') + '</ul>' : '');
+      ((DATA.myIdeas || []).length || (DATA.myConcerns || []).length ? '<h3>ඔබ එවපු ඒවා</h3><ul class="ideas-mine">' + (DATA.myConcerns || []).map(function (x) { return li('ගැටලුවක් හෝ පැමිණිල්ලක් · ' + pretty(x.date), CST[x.status] || ''); }).join('') + (DATA.myIdeas || []).map(function (x) { return li(x.title + (x.by ? ' (' + x.by + ' එක්ක එකඟයි)' : x.more ? ' (තව ' + x.more + ' දෙනෙක් එකඟයි)' : ''), ISTAT[x.status] || ''); }).join('') + '</ul>' : '');
   }
   function wireSay() {
     var g = function (i) { return document.getElementById(i); }, p = pass(), k = function () { return document.querySelector('input[name=sk]:checked').value; };
@@ -412,9 +412,14 @@
     g('sayf').addEventListener('submit', function (e) {
       e.preventDefault(); var b = e.target.querySelector('button'), m = g('saym'), c = k() === 'con', bad = function (x, el) { m.className = 'okmsg bad'; m.textContent = x; if (el) el.focus(); }; m.className = 'okmsg'; m.textContent = '';
       if (c && !g('saya').value) return bad('මේක කා ගැනද කියලා තෝරන්න.', g('saya')); if (g('sayt').value.trim().length < 3) return bad('කෙටියෙන් මොකක්ද කියලා ලියන්න.', g('sayt')); if (c && !g('sayd').value.trim()) return bad('විස්තරේ ලියන්න.', g('sayd'));
+      var apart = e.target.apart === g('sayt').value;
+      var twin = function (x) {   // someone has said it already: agree with it, or say how this one differs
+        m.className = 'okmsg'; m.innerHTML = '<div class="saynote"><b>' + esc(x.title) + '</b><br>' + (x.mine ? 'මේ අදහස ඔබ දැනටමත් එවලා තියෙනවා.' : 'මේ අදහස දැනටමත් තියෙනවා. මුලින්ම කිව්වේ ' + esc(x.by) + ', ' + esc(pretty(x.date)) + '.<br><button type="button" class="btn1" id="sayb">මමත් එකඟයි</button>') + '<br><small>ඔබේ එක වෙනස් නම්, ආයෙත් "යවන්න" ඔබන්න. එතකොට වෙනම යනවා.</small></div>'; e.target.apart = g('sayt').value;
+        var k2 = g('sayb'); if (k2) k2.onclick = function () { k2.disabled = true; post({ action: 'memberBack', pass: p.pass, id: x.id }).then(function () { (DATA.myIdeas = DATA.myIdeas || []).push({ title: x.title, status: 'new', by: x.by }); g('sayt').value = ''; g('sayd').value = ''; m.textContent = 'ඔබේ නමත් එකතු කළා. ස්තූතියි!'; }, function () { k2.disabled = false; bad('යවන්න බැරි වුණා. ආයෙත් උත්සාහ කරන්න.'); }); };
+      };
       b.disabled = true;
-      post(c ? { action: 'memberConcern', pass: p.pass, title: g('sayt').value, details: g('sayd').value, about: g('saya').value, hide: g('sayh').checked } : { action: 'memberIdea', pass: p.pass, title: (k() === 'prop' ? 'යෝජනාව: ' : '') + g('sayt').value, category: g('sayc').value, details: g('sayd').value })
-        .then(function (r) { if (c) (DATA.myConcerns = DATA.myConcerns || []).push({ date: r.date, status: 'new' }); else (DATA.myIdeas = DATA.myIdeas || []).push({ title: g('sayt').value.trim(), status: 'new' }); g('sayt').value = ''; g('sayd').value = ''; m.textContent = c ? 'යැව්වා. සභාපතිට සහ උප සභාපතිට විතරක් පේනවා.' : 'යැව්වා. ස්තූතියි! නිලධාරීන්ට ලැබුණා.'; })
+      post(c ? { action: 'memberConcern', pass: p.pass, title: g('sayt').value, details: g('sayd').value, about: g('saya').value, hide: g('sayh').checked } : { action: 'memberIdea', pass: p.pass, title: (k() === 'prop' ? 'යෝජනාව: ' : '') + g('sayt').value, category: g('sayc').value, details: g('sayd').value, apart: apart })
+        .then(function (r) { if (r && r.same) { twin(r.same); return; } if (c) (DATA.myConcerns = DATA.myConcerns || []).push({ date: r.date, status: 'new' }); else (DATA.myIdeas = DATA.myIdeas || []).push({ title: g('sayt').value.trim(), status: 'new' }); g('sayt').value = ''; g('sayd').value = ''; m.textContent = c ? 'යැව්වා. සභාපතිට සහ උප සභාපතිට විතරක් පේනවා.' : 'යැව්වා. ස්තූතියි! නිලධාරීන්ට ලැබුණා.'; })
         .catch(function (er) { bad(er.message === 'too_many' ? 'අදට එවන්න පුළුවන් ගාණ ඉවරයි. හෙට ආයෙත් එවන්න.' : 'යවන්න බැරි වුණා. ආයෙත් උත්සාහ කරන්න.'); })
         .then(function () { b.disabled = false; });
     });
