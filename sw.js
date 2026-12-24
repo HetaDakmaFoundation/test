@@ -1,5 +1,5 @@
 /* Service worker: offline app shell, updates, and (optional) Firebase push notifications. */
-const VERSION = 'b2.2.6';   // keep equal to config.js; changing it is what makes phones pick up a new release
+const VERSION = 'b2.2.7';   // keep equal to config.js; changing it is what makes phones pick up a new release
 const CACHE = 'hdtest-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 

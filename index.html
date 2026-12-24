@@ -442,6 +442,18 @@ main.home { position: relative; }
 <meta name="apple-mobile-web-app-title" content="හෙට දැක්ම Beta">
 </head>
 <body>
+<script>
+/* The logo film when the installed app opens. It sits before everything else in the page, so it starts while the app is still being read. */
+(function () {
+  try { if (!(navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) || sessionStorage.getItem('hdt_film')) return; sessionStorage.setItem('hdt_film', '1'); } catch (e) { return; }   // once per opening, not again when an update reloads the page
+  var el = document.createElement('div'), end = function () { el.remove(); }; el.className = 'opening'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div><img alt="" src="icons/icon-512.png"><img alt="" src="icons/icon-512.png"></div>';
+  el.onclick = end; el.onanimationend = function (e) { if (e.target === el) end(); }; document.body.append(el); setTimeout(end, 5000);
+  var go = function () { requestAnimationFrame(function () { el.classList.add('go'); }); };
+  Promise.race([Promise.all([].map.call(el.querySelectorAll('img'), function (i) { return i.decode(); })), new Promise(function (r) { setTimeout(r, 700); })]).then(go, end);
+})();
+
+</script>
 <div id="root"></div>
 <script>
 /* ============================================================
@@ -451,7 +463,7 @@ main.home { position: relative; }
 self.APP_CONFIG = {
   // App version – App එක update කරන සෑම වාරයකම මෙම අංකය වැඩි කරන්න (උදා: 1.0.1 → 1.0.2).
   // Increase this every time you upload a new version, so phones pick up the update.
-  version: '2.2.6',
+  version: '2.2.7',
 
   // මුදල් එකතු කිරීමේ ආකාරය / How member money is treated:
   //  'voluntary' – ලියාපදිංචියට සහ නිල බැංකු ගිණුමට පෙර: ස්වේච්ඡා දායකත්ව ("ලැබිය යුතු / ඉතිරි" නොපෙන්වයි)
@@ -1416,16 +1428,6 @@ function installBody(redraw) {
     instWait && !installEvt ? h('p', { class: 'in-wait', role: 'status' }, t('in_wait')) : null,
     installEvt ? null : h('div', { class: 'in-steps' }, h('b', null, W.name ? t('in_how', W.name) : t('install')), h('ol', null, W.steps.map((k) => h('li', null, t(k)))), W.short ? h('p', null, t('in_short', W.name)) : null),
     W.copy ? h('button', { class: 'btn ghost onnavy', onclick: copyLink }, I('copy'), ' ' + t('in_copy')) : null];
-}
-/* The installed app opens on the phone's own still picture of the logo. Then this plays on the same colour: the logo fades in and
-   grows, only its outer scroll border turns, and the app (already loading behind it) appears. */
-function openingFilm() {
-  try { if (!isApp() || sessionStorage.getItem('hdt_film')) return; sessionStorage.setItem('hdt_film', '1'); } catch (e) { return; }   // once per opening, not again when an update reloads the page
-  const pics = [0, 1].map(() => h('img', { src: 'icons/icon-512.png', alt: '' })), el = h('div', { class: 'opening', 'aria-hidden': 'true', onclick: () => el.remove(), onanimationend: (e) => { if (e.target === el) el.remove(); } }, h('div', null, pics));
-  document.body.append(el); setTimeout(() => el.remove(), 4000);
-  // starts only when the picture is ready and the first screen has been drawn, so no frame is lost at the start
-  const go1 = () => requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('go')));
-  Promise.race([Promise.all(pics.map((i) => i.decode())), new Promise((r) => setTimeout(r, 700))]).then(go1, () => el.remove());
 }
 /* First thing a link opens in a browser. */
 function renderInstall() {
@@ -3094,7 +3096,6 @@ window.addEventListener('offline', render);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ls.get(KEY.code) && Date.now() - lastLoad > 60000) load(true); });
 try { const c = ls.get(KEY.data); if (c && ls.get(KEY.code)) D = JSON.parse(c); } catch (e) {}
 render();
-openingFilm();
 if (ls.get(KEY.code)) load(!!D);
 registerSW();
 if (ls.get('hdt_push') && typeof Notification !== 'undefined' && Notification.permission === 'granted') initMessaging().catch(() => {});
