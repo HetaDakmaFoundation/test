@@ -1,9 +1,10 @@
 /* Service worker: offline app shell, updates, and (optional) Firebase push notifications. */
-const VERSION = 'b2.2.3';   // keep equal to config.js; changing it is what makes phones pick up a new release
+const VERSION = 'b2.2.4';   // keep equal to config.js; changing it is what makes phones pick up a new release
 const CACHE = 'hdtest-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
+  self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))));
 });
 self.addEventListener('activate', (e) => {
