@@ -1,5 +1,5 @@
 /* Service worker: offline app shell, updates, and push notifications. */
-const VERSION = 'b2.3.1';   // keep equal to config.js; changing it is what makes phones pick up a new release
+const VERSION = 'b2.3.2';   // keep equal to config.js; changing it is what makes phones pick up a new release
 const CACHE = 'hdtest-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge.png'];
 
