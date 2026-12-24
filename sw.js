@@ -1,7 +1,7 @@
-/* Service worker: offline app shell, updates, and (optional) Firebase push notifications. */
-const VERSION = 'b2.2.7';   // keep equal to config.js; changing it is what makes phones pick up a new release
+/* Service worker: offline app shell, updates, and push notifications. */
+const VERSION = 'b2.3.0';   // keep equal to config.js; changing it is what makes phones pick up a new release
 const CACHE = 'hdtest-' + VERSION;
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/badge.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -27,3 +27,19 @@ self.addEventListener('fetch', (e) => {
   }
 });
 
+/* ---------- push notifications ---------- */
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data.json(); } catch (x) { /* shown with the plain title */ }
+  const jobs = [self.registration.showNotification(d.t || 'හෙට දැක්ම පදනම', { body: d.b || '', icon: './icons/icon-192.png', badge: './icons/badge.png', data: { link: d.l || '#/home' }, tag: d.l || undefined, renotify: !!d.l, vibrate: [80, 40, 80] })];
+  if (d.n !== undefined && self.navigator.setAppBadge) jobs.push(self.navigator.setAppBadge(d.n).catch(() => {}));
+  e.waitUntil(Promise.all(jobs));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const link = (e.notification.data && e.notification.data.link) || './index.html';
+  const hash = link.includes('#') ? link.slice(link.indexOf('#')) : '#/home';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ('focus' in c && c.url.startsWith(self.registration.scope)) { c.postMessage({ type: 'navigate', hash }); return c.focus(); } }
+    return self.clients.openWindow('./index.html' + hash);
+  }));
+});
