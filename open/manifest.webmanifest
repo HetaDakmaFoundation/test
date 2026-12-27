@@ -1,0 +1,38 @@
+{
+ "id": "./open-test",
+ "name": "Opening test",
+ "short_name": "Opening test",
+ "lang": "si",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0B1933",
+ "theme_color": "#0B1933",
+ "icons": [
+  {
+   "src": "../../hetadakma/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "../../hetadakma/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "maskable-333.png",
+   "sizes": "333x333",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "blank-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
