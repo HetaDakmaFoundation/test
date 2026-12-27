@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="si" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0B1933"><meta name="robots" content="noindex"><title>Opening test 2</title><link rel="manifest" href="m333.webmanifest"><script>var R = window.devicePixelRatio || 1, N = R <= 1.69 ? 141 : R <= 2.6 ? 216 : R <= 4.01 ? 333 : 500; document.querySelector("link[rel=manifest]").href = "m" + N + ".webmanifest";</script><link rel="icon" href="../../hetadakma/icons/icon-192.png">
+<style>html,body{margin:0;background:#0B1933;color:#F7F4EC;font:17px/1.8 sans-serif}main{min-height:100dvh;display:grid;place-content:center;gap:14px;padding:24px;text-align:center}button{min-height:48px;border:0;border-radius:12px;background:#D8B46F;color:#0B1933;font:600 16px sans-serif;padding:0 20px}
+.opening { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #0B1933; will-change: opacity; } .opening div { position: relative; width: min(60vw, 300px); aspect-ratio: 1; opacity: 0; will-change: transform, opacity; } .opening img { position: absolute; inset: 0; width: 100%; height: 100%; } .opening img:first-child { will-change: transform; } .opening img + img { clip-path: circle(39.3%); }
+.opening.go { animation: op-out .45s cubic-bezier(.4, 0, .2, 1) 1.5s both; } .opening.go div { animation: op-in .6s cubic-bezier(.2, 0, .2, 1) both, op-zoom 1.95s linear both; } .opening.go img:first-child { animation: op-turn 1.95s cubic-bezier(.35, 0, .25, 1) both; }
+@keyframes op-in { from { opacity: 0; } to { opacity: 1; } } @keyframes op-turn { to { transform: rotate(200deg); } } @keyframes op-zoom { 0% { transform: scale(.78); animation-timing-function: cubic-bezier(.16, 1, .3, 1); } 74% { transform: scale(1.08); animation-timing-function: cubic-bezier(.5, 0, .75, .4); } to { transform: scale(1.4); } } @keyframes op-out { from { opacity: 1; } to { opacity: 0; } }
+</style></head><body>
+<script>
+(function () {
+  try { if (!(navigator.standalone === true || matchMedia('(display-mode: standalone)').matches) || sessionStorage.getItem('hd_film')) return; sessionStorage.setItem('hd_film', '1'); } catch (e) { return; }
+  var el = document.createElement('div'), end = function () { el.remove(); }; el.className = 'opening'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div><img alt="" src="../../hetadakma/icons/logo-512.png"><img alt="" src="../../hetadakma/icons/logo-512.png"></div>';
+  el.onclick = end; el.onanimationend = function (e) { if (e.target === el) end(); }; document.body.append(el); setTimeout(end, 5000);
+  var go = function () { requestAnimationFrame(function () { el.classList.add('go'); }); };
+  Promise.race([Promise.all([].map.call(el.querySelectorAll('img'), function (i) { return i.decode(); })), new Promise(function (r) { setTimeout(r, 700); })]).then(go, end);
+})();
+</script>
+<main><b>Opening test 2</b><p id="t"></p><p id="i" style="font-size:20px;font-weight:700;color:#D8B46F"></p><button id="b" hidden>Install කරන්න</button></main>
+<script>
+var inst = matchMedia('(display-mode: standalone)').matches, t = document.getElementById('t'), b = document.getElementById('b');
+t.textContent = inst ? 'මෙය සම්පූර්ණයෙන් වසා නැවත විවෘත කර බලන්න.' : 'Chrome හි මෙම පිටුව විවෘත කර Install කරන්න.';
+var show = function (x) { document.getElementById('i').textContent = [x, 'D ' + R.toFixed(2), 'P ' + N, screen.width + '×' + screen.height].filter(Boolean).join(' · '); }; show('');
+if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion', 'fullVersionList']).then(function (v) { var c = (v.fullVersionList || []).filter(function (y) { return !/Not|Chromium/.test(y.brand); })[0]; show([v.model, 'Android ' + v.platformVersion, c ? c.brand.replace('Google ', '') + ' ' + c.version.split('.')[0] : ''].filter(Boolean).join(' · ')); }, function () {});
+addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); b.hidden = false; b.onclick = function () { e.prompt(); }; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script></body></html>
